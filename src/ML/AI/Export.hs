@@ -1,10 +1,11 @@
 {-# LANGUAGE FlexibleContexts #-}
-module ML.AI.SafeTensors where
+module ML.AI.Export where
 
 import Data.Array.Accelerate as A
 import Data.Binary.IEEE754
 import Data.Binary.Put 
 import Data.ByteString.Lazy as BS
+import ML.AI.ANN
 
 import Prelude as P
 
@@ -37,7 +38,7 @@ mat2safeTensor name _ = error ("internal error: tensor \"" P.++ name P.++ "\" ha
 block2safeTensors' :: (ShowNType f) => Int -> String -> ([Int], [f]) -> ([(Int -> (ByteString, ByteString))], ([Int], [f]))
 block2safeTensors' nlayers nm bl = intern nlayers 0 nm bl where
     intern :: (ShowNType f) => Int -> Int -> String -> ([Int], [f]) -> ([(Int -> (ByteString, ByteString))], ([Int], [f]))
-    intern 0 _ _ bl' = ([], bl')
+    intern 1 _ _ bl' = ([], bl')
     intern numLayers n name block = do
         let nameMat = (name P.++ "$weights$" P.++ (show n))
             nameBias = (name P.++ "$biases$" P.++ (show n))

@@ -65,6 +65,11 @@ packages:
 #
 # Allow a newer minor version of GHC than the snapshot specifies
 # compiler-check: newer-minor
+configure-options:
+  $everything:
+  - --enable-shared
+  - -flink-rts
+
 extra-deps:
   - git: https://github.com/noahmartinwilliams/matrix-accelerate.git
     commit: a2e9340559a3233648541b5bb4d343d2d1847c11
@@ -89,3 +94,11 @@ extra-deps:
       - cuda-runtime
   - git: https://github.com/noahmartinwilliams/megaparsec-csv.git
     commit: 1ca56fefe9792c81e6f4b82bb1f64956d5c1cb11
+  - git: https://github.com/noahmartinwilliams/megaparsec-safetensors.git
+    commit: c8d9211f146ba2e14d26773de89d418d7d02ccf9
+  - git: https://github.com/noahmartinwilliams/megaparsec-protobuf.git
+    commit: fdcf2917eacfa7e7f651b1c36d4a0f811765dd4f
+  - git: https://github.com/noahmartinwilliams/megaparsec-json.git
+    commit: edf9011aed613f976b99b911c7e0acb3acd9e20b
+  - accelerate-io-1.3.0.0@sha256:06c87ff6bc8a57051450f4d522081c2dd703c0074e1ee093143e9deb1d9b144b,1812
+

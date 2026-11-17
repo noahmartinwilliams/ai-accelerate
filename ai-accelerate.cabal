@@ -30,6 +30,7 @@ library
       ML.AI.ANN
       ML.AI.Block
       ML.AI.ErrFn
+      ML.AI.Export
       ML.AI.Grad
       ML.AI.Layer
       ML.AI.Misc
@@ -39,7 +40,6 @@ library
       ML.AI.Optim.Mom
       ML.AI.Optim.RMS
       ML.AI.OptimANN
-      ML.AI.SafeTensors
       ML.AI.Types
   other-modules:
       Paths_ai_accelerate
@@ -55,10 +55,19 @@ library
     , bytestring
     , data-binary-ieee754
     , matrix-accelerate >=0.2
+    , megaparsec-safetensors
     , normaldistribution
     , random
     , text
   default-language: Haskell2010
+  if true
+    other-modules:
+        ML.AI.ANNFFI
+    build-depends:
+        accelerate-io
+      , containers
+      , ghc-prim
+      , megaparsec
 
 test-suite AdamOptim
   type: exitcode-stdio-1.0
