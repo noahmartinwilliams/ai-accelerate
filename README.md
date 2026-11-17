@@ -45,7 +45,7 @@ Running the tests
 
 The test suites (`GdOptim`, `GdOptim2`, `MomOptim`, `RMSOptim` and `AdamOptim`) depend on `accelerate-llvm-ptx`, the CUDA backend for accelerate. To build them you need an NVIDIA GPU and the [CUDA toolkit](https://developer.nvidia.com/cuda-downloads), with `nvcc` on your `PATH` or `CUDA_PATH` pointing at the install:
 
-Also you may want make (for managing datasets), curl (for downloading datasets), octave (for visualizing error loss), zip (to unzip datasets), and steel bank common lisp (for an interactive gui test that lets you draw a digit and put it through and MNIST-trained model) for some of the tests.
+Also you may want make (for managing datasets), curl (for downloading datasets), octave (for visualizing error loss), zip (to unzip datasets), and steel bank common lisp (for an interactive gui test that lets you draw a digit and put it through and MNIST-trained model) as well as quicklisp, for some of the tests.
 
 ```bash
 export CUDA_PATH=/opt/cuda   # wherever CUDA is installed

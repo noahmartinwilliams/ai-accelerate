@@ -13,13 +13,13 @@ import ML.AI.ActFuncs
 import ML.AI.ANN
 import ML.AI.Block
 import ML.AI.ErrFn
+import ML.AI.Export
 import ML.AI.Grad
 import ML.AI.Layer
 import ML.AI.OptimANN
 import ML.AI.Optim.Adam
 import ML.AI.Optim.Mom
 import ML.AI.Optim.RMS
-import ML.AI.SafeTensors
 import ML.AI.Types
 
 import Prelude as P
@@ -181,7 +181,7 @@ main = do
     if testedInitial P.> testedFinal
     then do
         putStrLn ("\nSuccess. Initial error: " P.++ (P.show testedInitial) P.++ ". Final error: " P.++ (P.show testedFinal))
-        BSL.writeFile "adam.safetensor" (block2safeTensors 3 "adamANN" (A.toList (P.fst annFinal2), A.toList (P.snd annFinal2)))
+        BSL.writeFile "adam.safetensor" (block2safeTensors 4 "adamANN" (A.toList (P.fst annFinal2), A.toList (P.snd annFinal2)))
     else do
         putStrLn ("\nFailure. Initial error: " P.++ (P.show testedInitial) P.++ ". Final error: " P.++ (P.show testedFinal))
         exitFailure

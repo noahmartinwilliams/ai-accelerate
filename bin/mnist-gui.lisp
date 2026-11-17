@@ -1,5 +1,10 @@
 #!/bin/sbcl --script
 
-(ql:quickload :mcclim)
-(in-package :clim-user)
-(run-frame-top-level (make-application-frame 'test :width 500 :height 500))
+(load (merge-pathnames "quicklisp/setup.lisp" (user-homedir-pathname)))
+(ql:quickload '("ltk" "cffi"))
+(cffi:define-foreign-library libai-accelerate (:unix "./libai-accelerate.so") (t (:default "libai-accelerate")))
+(cffi:use-foreign-library libai-accelerate)
+(cffi:defcfun ("hs_init" hs-init) :void (argc :int) (argv :pointer))
+(cffi:defcfun ("hs_exit" hs-exit) :void)
+(cffi:defcfun ("
+(ltk:with-ltk () (ltk:pack (make-instance 'ltk:button :text "Ready" :command (lambda () (format t "Clicked!~%")))))

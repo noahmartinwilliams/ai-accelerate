@@ -11,12 +11,9 @@ extra-source-files:
 - CHANGELOG.md
 
 # Metadata used when publishing your package
-# synopsis:            Short description of your package
-# category:            Web
+# synopsis:            An AI library that aims to replace tensorflow and pytorch
+# category:            AI
 
-# To avoid duplicated efforts in documentation and dealing with the
-# complications of embedding Haddock markup inside cabal files, it is
-# common to point users to the README.md file.
 description:         Please see the README on GitHub at <https://github.com/githubuser/ai-accelerate#readme>
 
 dependencies:
@@ -44,7 +41,16 @@ library:
   - binary
   - data-binary-ieee754
   - text
+  - megaparsec-safetensors
 
+  when:
+  - condition: true
+    other-modules: ML.AI.ANNFFI
+    dependencies:
+    - ghc-prim
+    - accelerate-io
+    - megaparsec
+    - containers
 
 tests:
   GdOptim:
