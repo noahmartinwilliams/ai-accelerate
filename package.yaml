@@ -32,7 +32,7 @@ ghc-options:
 
 library:
   source-dirs: src
-  dependencies:
+  build-depends:
   - accelerate
   - matrix-accelerate >= 0.2
   - random
@@ -42,97 +42,118 @@ library:
   - data-binary-ieee754
   - text
   - megaparsec-safetensors
+  - ghc-prim
+  - accelerate-io
+  - megaparsec
+  - containers
+  - base
 
-  when:
-  - condition: true
-    other-modules: ML.AI.ANNFFI
-    dependencies:
-    - ghc-prim
-    - accelerate-io
-    - megaparsec
-    - containers
+verbatim: |
+  foreign-library ai-accelerate
+      visibility: public
+      type: native-shared
+      hs-source-dirs: src
+      other-modules: ML.AI.ANNFFI, 
+        ML.AI,
+        ML.AI.ANN,
+        ML.AI.ActFuncs,
+        ML.AI.Block,
+        ML.AI.ErrFn,
+        ML.AI.Grad,
+        ML.AI.Layer,
+        ML.AI.Misc,
+        ML.AI.Optim,
+        ML.AI.OptimANN,
+        ML.AI.Types
+      build-depends:
+        accelerate,
+        matrix-accelerate >= 0.2,
+        random,
+        normaldistribution,
+        bytestring,
+        binary,
+        data-binary-ieee754,
+        text,
+        megaparsec-safetensors,
+        ghc-prim,
+        accelerate-io,
+        megaparsec,
+        containers, 
+        base
+      ghc-options: -fPIC -dynamic -flink-rts -shared
 
-tests:
-  GdOptim:
-    main:                Spec.hs
-    source-dirs:         test/GdOptim
-    ghc-options:
-    - -threaded
-    - -rtsopts
-    - -with-rtsopts=-N
-    dependencies:
-    - ai-accelerate
-    - matrix-accelerate >= 0.2
-    - accelerate
-    - accelerate-llvm-ptx
-    - random
-    - deepseq
+  test-suite GdOptim
+    main-is:                Spec.hs
+    hs-source-dirs:         test/GdOptim
+    type: exitcode-stdio-1.0
+    ghc-options: -threaded
+    build-depends:
+      ai-accelerate,
+      matrix-accelerate >= 0.2,
+      accelerate,
+      accelerate-llvm-ptx,
+      random,
+      deepseq,
+      base
 
-  GdOptim2:
-    main:                Spec.hs
-    source-dirs:         test/GdOptim2
-    ghc-options:
-    - -threaded
-    - -rtsopts
-    - -with-rtsopts=-N
-    dependencies:
-    - ai-accelerate
-    - matrix-accelerate >= 0.2
-    - accelerate
-    - accelerate-llvm-ptx
-    - random
-    - deepseq
-    - normaldistribution
+  test-suite GdOptim2
+    main-is:                Spec.hs
+    hs-source-dirs:         test/GdOptim2
+    type: exitcode-stdio-1.0
+    build-depends:
+      ai-accelerate,
+      matrix-accelerate >= 0.2,
+      accelerate,
+      accelerate-llvm-ptx, 
+      random, 
+      deepseq, 
+      normaldistribution,
+      base
 
-  MomOptim:
-    main:                Spec.hs
-    source-dirs:         test/MomOptim/
-    ghc-options:
-    - -threaded
-    - -rtsopts
-    - -with-rtsopts=-N
-    dependencies:
-    - ai-accelerate
-    - matrix-accelerate >= 0.2
-    - accelerate
-    - accelerate-llvm-ptx
-    - random
-    - deepseq
-    - normaldistribution
-    - list-shuffle
+  test-suite MomOptim
+    main-is:                Spec.hs
+    hs-source-dirs:         test/MomOptim
+    type: exitcode-stdio-1.0
+    build-depends:
+      ai-accelerate,
+      matrix-accelerate >= 0.2,
+      accelerate,
+      accelerate-llvm-ptx,
+      random,
+      deepseq,
+      normaldistribution,
+      list-shuffle,
+      base
 
-  RMSOptim:
-    main:                Spec.hs
-    source-dirs:         test/RMSOptim/
-    ghc-options:
-    - -threaded
-    - -rtsopts
-    - -with-rtsopts=-N
-    dependencies:
-    - ai-accelerate
-    - matrix-accelerate >= 0.2
-    - accelerate
-    - accelerate-llvm-ptx
-    - accelerate-llvm-native
-    - random
-    - megaparsec
-    - megaparsec-csv
-    - list-shuffle
+  test-suite RMSOptim
+    main-is:                Spec.hs
+    hs-source-dirs:         test/RMSOptim
+    type: exitcode-stdio-1.0
+    build-depends:
+      ai-accelerate,
+      matrix-accelerate >= 0.2,
+      accelerate,
+      accelerate-llvm-ptx,
+      accelerate-llvm-native,
+      random,
+      megaparsec,
+      megaparsec-csv,
+      list-shuffle,
+      base
 
-  AdamOptim:
-    main:                Spec.hs
-    source-dirs:         test/AdamOptim/
-    ghc-options:
-    - -threaded
-    - -rtsopts
-    - -with-rtsopts=-N
-    dependencies:
-    - ai-accelerate
-    - matrix-accelerate >= 0.2
-    - accelerate
-    - accelerate-llvm-ptx
-    - accelerate-llvm-native
-    - random
-    - bytestring
-    - text
-    - deepseq
+  test-suite AdamOptim
+    main-is:                Spec.hs
+    hs-source-dirs:         test/AdamOptim
+    type: exitcode-stdio-1.0
+    ghc-options: -threaded
+    build-depends:
+      ai-accelerate,
+      matrix-accelerate >= 0.2,
+      accelerate,
+      accelerate-llvm-ptx,
+      accelerate-llvm-native,
+      random,
+      bytestring,
+      text,
+      deepseq,
+      base

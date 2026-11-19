@@ -1,7 +1,11 @@
 # For downloading and preprocessing data.
 
-all: error_vs_mini_batch_number.png
+all: error_vs_mini_batch_number.png libHSai-accelerate.so.0.1.0.0
 	echo "done"
+
+libHSai-accelerate.so.0.1.0.0: 
+	stack build
+	mv a.out libHSai-accelerate.so.0.1.0.0
 
 error_vs_mini_batch_number.png: /tmp/errors.txt
 	./bin/plotter.m /tmp/errors.txt error_vs_mini_batch_number.png
@@ -39,3 +43,4 @@ clean:
 	rm -rf data || true
 	rm /tmp/errors.txt || true
 	rm error_vs_mini_batch_number.png || true
+	stack clean --full || true

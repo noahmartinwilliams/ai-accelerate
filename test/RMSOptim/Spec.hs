@@ -1,3 +1,4 @@
+{-# LANGUAGE DoAndIfThenElse #-}
 module Main where
 
 import Data.Array.Accelerate as A

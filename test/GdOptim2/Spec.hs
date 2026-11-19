@@ -1,4 +1,4 @@
-{-# LANGUAGE FlexibleContexts #-}
+{-# LANGUAGE FlexibleContexts, DoAndIfThenElse #-}
 module Main where
 
 import Data.Array.Accelerate as A
