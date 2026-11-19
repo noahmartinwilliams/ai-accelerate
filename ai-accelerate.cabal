@@ -18,162 +18,158 @@ build-type:     Simple
 extra-source-files:
     README.md
     CHANGELOG.md
-
-source-repository head
-  type: git
-  location: https://github.com/githubuser/ai-accelerate
-
-library
-  exposed-modules:
-      ML.AI
-      ML.AI.ActFuncs
-      ML.AI.ANN
-      ML.AI.Block
-      ML.AI.ErrFn
-      ML.AI.Export
-      ML.AI.Grad
-      ML.AI.Layer
-      ML.AI.Misc
-      ML.AI.Optim
-      ML.AI.Optim.Adam
-      ML.AI.Optim.GD
-      ML.AI.Optim.Mom
-      ML.AI.Optim.RMS
-      ML.AI.OptimANN
+foreign-library ai-accelerate
+    visibility: public
+    type: native-shared
+    hs-source-dirs: src
+    other-modules: ML.AI.ANNFFI, 
+      ML.AI,
+      ML.AI.ANN,
+      ML.AI.ActFuncs,
+      ML.AI.Block,
+      ML.AI.ErrFn,
+      ML.AI.Grad,
+      ML.AI.Layer,
+      ML.AI.Misc,
+      ML.AI.Optim,
+      ML.AI.OptimANN,
       ML.AI.Types
-  other-modules:
-      Paths_ai_accelerate
-  autogen-modules:
-      Paths_ai_accelerate
-  hs-source-dirs:
-      src
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
-  build-depends:
-      accelerate
-    , base >=4.7 && <5
-    , binary
-    , bytestring
-    , data-binary-ieee754
-    , matrix-accelerate >=0.2
-    , megaparsec-safetensors
-    , normaldistribution
-    , random
-    , text
-  default-language: Haskell2010
-  if true
-    other-modules:
-        ML.AI.ANNFFI
     build-depends:
-        accelerate-io
-      , containers
-      , ghc-prim
-      , megaparsec
-
-test-suite AdamOptim
-  type: exitcode-stdio-1.0
-  main-is: Spec.hs
-  other-modules:
-      Paths_ai_accelerate
-  autogen-modules:
-      Paths_ai_accelerate
-  hs-source-dirs:
-      test/AdamOptim/
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
-  build-depends:
-      accelerate
-    , accelerate-llvm-native
-    , accelerate-llvm-ptx
-    , ai-accelerate
-    , base >=4.7 && <5
-    , bytestring
-    , deepseq
-    , matrix-accelerate >=0.2
-    , random
-    , text
-  default-language: Haskell2010
+      accelerate,
+      matrix-accelerate >= 0.2,
+      random,
+      normaldistribution,
+      bytestring,
+      binary,
+      data-binary-ieee754,
+      text,
+      megaparsec-safetensors,
+      ghc-prim,
+      accelerate-io,
+      megaparsec,
+      containers, 
+      base
+    ghc-options: -fPIC -dynamic -flink-rts -shared
 
 test-suite GdOptim
+  main-is:                Spec.hs
+  hs-source-dirs:         test/GdOptim
   type: exitcode-stdio-1.0
-  main-is: Spec.hs
-  other-modules:
-      Paths_ai_accelerate
-  autogen-modules:
-      Paths_ai_accelerate
-  hs-source-dirs:
-      test/GdOptim
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  ghc-options: -threaded
   build-depends:
-      accelerate
-    , accelerate-llvm-ptx
-    , ai-accelerate
-    , base >=4.7 && <5
-    , deepseq
-    , matrix-accelerate >=0.2
-    , random
-  default-language: Haskell2010
+    ai-accelerate,
+    matrix-accelerate >= 0.2,
+    accelerate,
+    accelerate-llvm-ptx,
+    random,
+    deepseq,
+    base
 
 test-suite GdOptim2
+  main-is:                Spec.hs
+  hs-source-dirs:         test/GdOptim2
   type: exitcode-stdio-1.0
-  main-is: Spec.hs
-  other-modules:
-      Paths_ai_accelerate
-  autogen-modules:
-      Paths_ai_accelerate
-  hs-source-dirs:
-      test/GdOptim2
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      accelerate
-    , accelerate-llvm-ptx
-    , ai-accelerate
-    , base >=4.7 && <5
-    , deepseq
-    , matrix-accelerate >=0.2
-    , normaldistribution
-    , random
-  default-language: Haskell2010
+    ai-accelerate,
+    matrix-accelerate >= 0.2,
+    accelerate,
+    accelerate-llvm-ptx, 
+    random, 
+    deepseq, 
+    normaldistribution,
+    base
 
 test-suite MomOptim
+  main-is:                Spec.hs
+  hs-source-dirs:         test/MomOptim
   type: exitcode-stdio-1.0
-  main-is: Spec.hs
-  other-modules:
-      Paths_ai_accelerate
-  autogen-modules:
-      Paths_ai_accelerate
-  hs-source-dirs:
-      test/MomOptim/
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      accelerate
-    , accelerate-llvm-ptx
-    , ai-accelerate
-    , base >=4.7 && <5
-    , deepseq
-    , list-shuffle
-    , matrix-accelerate >=0.2
-    , normaldistribution
-    , random
-  default-language: Haskell2010
+    ai-accelerate,
+    matrix-accelerate >= 0.2,
+    accelerate,
+    accelerate-llvm-ptx,
+    random,
+    deepseq,
+    normaldistribution,
+    list-shuffle,
+    base
 
 test-suite RMSOptim
+  main-is:                Spec.hs
+  hs-source-dirs:         test/RMSOptim
   type: exitcode-stdio-1.0
-  main-is: Spec.hs
-  other-modules:
-      Paths_ai_accelerate
-  autogen-modules:
-      Paths_ai_accelerate
-  hs-source-dirs:
-      test/RMSOptim/
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      accelerate
-    , accelerate-llvm-native
-    , accelerate-llvm-ptx
-    , ai-accelerate
-    , base >=4.7 && <5
-    , list-shuffle
-    , matrix-accelerate >=0.2
-    , megaparsec
-    , megaparsec-csv
-    , random
-  default-language: Haskell2010
+    ai-accelerate,
+    matrix-accelerate >= 0.2,
+    accelerate,
+    accelerate-llvm-ptx,
+    accelerate-llvm-native,
+    random,
+    megaparsec,
+    megaparsec-csv,
+    list-shuffle,
+    base
+
+test-suite AdamOptim
+  main-is:                Spec.hs
+  hs-source-dirs:         test/AdamOptim
+  type: exitcode-stdio-1.0
+  ghc-options: -threaded
+  build-depends:
+    ai-accelerate,
+    matrix-accelerate >= 0.2,
+    accelerate,
+    accelerate-llvm-ptx,
+    accelerate-llvm-native,
+    random,
+    bytestring,
+    text,
+    deepseq,
+    base
+
+source-repository head
+    type: git
+    location: https://github.com/githubuser/ai-accelerate
+
+library
+    exposed-modules:
+        ML.AI
+        ML.AI.ActFuncs
+        ML.AI.ANN
+        ML.AI.ANNFFI
+        ML.AI.Block
+        ML.AI.ErrFn
+        ML.AI.Export
+        ML.AI.Grad
+        ML.AI.Layer
+        ML.AI.Misc
+        ML.AI.Optim
+        ML.AI.Optim.Adam
+        ML.AI.Optim.GD
+        ML.AI.Optim.Mom
+        ML.AI.Optim.RMS
+        ML.AI.OptimANN
+        ML.AI.Types
+    other-modules:
+        Paths_ai_accelerate
+    autogen-modules:
+        Paths_ai_accelerate
+    hs-source-dirs:
+        src
+    ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+    build-depends:
+        accelerate,
+        accelerate-io,
+        base,
+        binary,
+        bytestring,
+        containers,
+        data-binary-ieee754,
+        ghc-prim,
+        matrix-accelerate >=0.2,
+        megaparsec,
+        megaparsec-safetensors,
+        normaldistribution,
+        random,
+        text
+    default-language: Haskell2010
