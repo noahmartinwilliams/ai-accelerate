@@ -55,7 +55,7 @@ extra-deps:
   - git: https://github.com/noahmartinwilliams/megaparsec-csv.git
     commit: 1ca56fefe9792c81e6f4b82bb1f64956d5c1cb11
   - git: https://github.com/noahmartinwilliams/megaparsec-safetensors.git
-    commit: 392725164c8659727d4fe3bd1cdb217a4e2c5a98
+    commit: 585e044d5629ded9111774ff1e09d61e8e62ebef
   - git: https://github.com/noahmartinwilliams/megaparsec-protobuf.git
     commit: fdcf2917eacfa7e7f651b1c36d4a0f811765dd4f
   - git: https://github.com/noahmartinwilliams/megaparsec-json.git
