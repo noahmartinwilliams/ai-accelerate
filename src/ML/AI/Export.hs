@@ -52,7 +52,7 @@ block2safeTensors nlayers nm bl = do
     let (fnList, _) = block2safeTensors' nlayers nm bl
         (meta, tensors) = intern fnList 0
         metaL = BS.length meta
-    (runPut (putWord64le (P.fromIntegral metaL))) `BS.append` (fromString "{") `BS.append` meta `BS.append` (fromString "}") `BS.append` tensors where
+    (runPut (putWord64le ((P.fromIntegral metaL) + 2))) `BS.append` (fromString "{") `BS.append` meta `BS.append` (fromString "}") `BS.append` tensors where
         intern :: [(Int -> (ByteString, ByteString))] -> Int -> (ByteString, ByteString)
         intern [] _ = (BS.empty, BS.empty)
         intern [fn] n = do

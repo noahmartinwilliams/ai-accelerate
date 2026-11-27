@@ -1,16 +1,19 @@
 {-# LANGUAGE ForeignFunctionInterface #-}
 module ML.AI.ANNFFI where
 
-import Data.Array.Accelerate
-import Data.Array.Accelerate.Interpreter
+import Data.Array.Accelerate as A
+import Data.Array.Accelerate.Interpreter as I
+import Data.Array.Accelerate.LLVM.PTX as PTX
 import Data.Array.Accelerate.IO.Foreign.ForeignPtr
 import Data.Array.Accelerate.Matrix
 import Data.Array.Accelerate.Sugar.Elt
 import Data.ByteString
 import Data.ByteString.Lazy
 import Data.Map
+import Foreign
 import Foreign.C.String
 import Foreign.C.Types
+import Foreign.Marshal.Array
 import Foreign.StablePtr
 import Foreign.Storable
 import GHC.Prim
@@ -19,6 +22,7 @@ import ML.AI.ANN
 import ML.AI.Block
 import ML.AI.Layer
 import ML.AI.Types
+import Prelude as P
 import Text.Megaparsec
 import Text.Megaparsec.Safetensors
 
@@ -61,9 +65,34 @@ loadANNSTDouble fname = do
             case ann of
                 (Just a) -> do
                     let (bl, (AccBlock a' _)) = ann2block a
-                        a'' = run a'
+                        a'' = I.run a'
                         (aint, adouble) = a''
                     newStablePtr (bl, aint, adouble)
                 Nothing -> error "Invalid config."
-        (Left l) -> error "parser error."
---foreign export ccall inferANNLayerCDouble :: CInt -> CInt -> ForeignPtrs (EltR Double) -> (Matrix Double -> Matrix Double) -> 
+        (Left l) -> error ("parser error : " P.++ (errorBundlePretty l))
+
+foreign export ccall inferANNLayerCDouble :: ( StablePtr (ANNBlInfo, Vector Int, Vector Double)) -> Ptr Int -> IO (Ptr CDouble)
+inferANNLayerCDouble inpNet inpI = do
+    inpNums <- getIntArray (28*28) 0 inpI
+    (blinfo, vint, vdouble) <- deRefStablePtr inpNet
+    let ann = block2ann blinfo (AccBlock (use (vint, vdouble)) (ANNBlock, Inp, Outp))
+    let inpNumsD = P.map (\x -> ((P.fromIntegral x :: Double) / 255.0)) inpNums
+        (_, outp) = inferANN ann (AccMat (use (A.fromList (Z:.(28*28):.1) inpNumsD)) Inp One)
+        (AccMat outp' _ _) = outp
+        retL = A.toList (PTX.run outp')
+    ptr <- mallocBytes (8 * 10)
+    retL' <- dlist2cdarray ptr retL
+    return retL'
+
+dlist2cdarray :: Ptr CDouble -> [Double] -> IO (Ptr CDouble)
+dlist2cdarray ptr [] = return ptr
+dlist2cdarray ptr (ls : r) = do
+    poke ptr (CDouble ls )
+    dlist2cdarray ptr r
+
+getIntArray :: Int -> Int -> Ptr Int -> IO [Int]
+getIntArray 0 _ _ = return []
+getIntArray n c x = do
+    h <- peekElemOff x c
+    t <- getIntArray (n - 1) (c + 1) x
+    return (h : t)
