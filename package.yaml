@@ -47,6 +47,7 @@ library:
   - megaparsec
   - containers
   - base
+  - accelerate-llvm-ptx
 
 verbatim: |
   foreign-library ai-accelerate
@@ -66,6 +67,7 @@ verbatim: |
         ML.AI.OptimANN,
         ML.AI.Types
       build-depends:
+        accelerate-llvm-ptx,
         accelerate,
         matrix-accelerate >= 0.2,
         random,
@@ -79,7 +81,7 @@ verbatim: |
         accelerate-io,
         megaparsec,
         containers, 
-        base
+        base,
       ghc-options: -fPIC -dynamic -flink-rts -shared
 
   test-suite GdOptim
