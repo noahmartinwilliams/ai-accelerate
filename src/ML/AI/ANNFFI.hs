@@ -39,11 +39,11 @@ getANN m = do
     let (AccMat b1' _ _) = b1
         b1'' = AccMat b1' Outp One
     let (AccMat b2' _ _) = b2
-        b2'' = AccMat b1' Outp One
+        b2'' = AccMat b2' Outp One
     let (AccMat b3' _ _) = b3
-        b3'' = AccMat b1' Outp One
+        b3'' = AccMat b3' Outp One
     let (AccMat b4' _ _) = b4
-        b4'' = AccMat b1' Outp One
+        b4'' = AccMat b4' Outp One
     let l1 = Layer { lweights = w1, lbiases = b1'' }
         l2 = Layer { lweights = w2, lbiases = b2'' }
         l3 = Layer { lweights = w3, lbiases = b3'' }
