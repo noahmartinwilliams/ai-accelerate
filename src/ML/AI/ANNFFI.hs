@@ -1,6 +1,7 @@
 {-# LANGUAGE ForeignFunctionInterface #-}
 module ML.AI.ANNFFI where
 
+import Control.Parallel.Strategies
 import Data.Array.Accelerate as A
 import Data.Array.Accelerate.Interpreter as I
 import Data.Array.Accelerate.LLVM.PTX as PTX
@@ -16,6 +17,7 @@ import Foreign.C.Types
 import Foreign.Marshal.Array
 import Foreign.StablePtr
 import Foreign.Storable
+import GHC.Conc
 import GHC.Prim
 import ML.AI
 import ML.AI.ANN
@@ -71,28 +73,26 @@ loadANNSTDouble fname = do
                 Nothing -> error "Invalid config."
         (Left l) -> error ("parser error : " P.++ (errorBundlePretty l))
 
-foreign export ccall inferANNLayerCDouble :: ( StablePtr (ANNBlInfo, Vector Int, Vector Double)) -> Ptr Int -> IO (Ptr CDouble)
+foreign export ccall inferANNLayerCDouble :: ( StablePtr (ANNBlInfo, Vector Int, Vector Double)) -> Ptr Double -> IO (Ptr CDouble)
 inferANNLayerCDouble inpNet inpI = do
-    inpNums <- getIntArray (28*28) 0 inpI
+    inpNums <- getDoubleArray (28*28) 0 inpI
     (blinfo, vint, vdouble) <- deRefStablePtr inpNet
     let ann = block2ann blinfo (AccBlock (use (vint, vdouble)) (ANNBlock, Inp, Outp))
-    let inpNumsD = P.map (\x -> ((P.fromIntegral x :: Double) / 255.0)) inpNums
+    let inpNumsD = (P.map (\x -> (x / 255.0)) inpNums) `using` parListChunk numCapabilities rseq
         (_, outp) = inferANN ann (AccMat (use (A.fromList (Z:.(28*28):.1) inpNumsD)) Inp One)
         (AccMat outp' _ _) = outp
         retL = A.toList (PTX.run outp')
-    ptr <- mallocBytes (8 * 10)
-    retL' <- dlist2cdarray ptr retL
-    return retL'
+    newArray (P.map CDouble retL)
 
-dlist2cdarray :: Ptr CDouble -> [Double] -> IO (Ptr CDouble)
-dlist2cdarray ptr [] = return ptr
+dlist2cdarray :: Ptr CDouble -> [Double] -> IO ()
+dlist2cdarray _ [] = return ()
 dlist2cdarray ptr (ls : r) = do
     poke ptr (CDouble ls )
-    dlist2cdarray ptr r
+    dlist2cdarray (plusPtr ptr 8) r
 
-getIntArray :: Int -> Int -> Ptr Int -> IO [Int]
-getIntArray 0 _ _ = return []
-getIntArray n c x = do
+getDoubleArray :: Int -> Int -> Ptr Double -> IO [Double]
+getDoubleArray 0 _ _ = return []
+getDoubleArray n c x = do
     h <- peekElemOff x c
-    t <- getIntArray (n - 1) (c + 1) x
+    t <- getDoubleArray (n - 1) (c + 1) x
     return (h : t)

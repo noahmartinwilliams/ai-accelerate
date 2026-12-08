@@ -50,7 +50,8 @@ foreign-library ai-accelerate
       megaparsec,
       containers, 
       base,
-    ghc-options: -fPIC -dynamic -flink-rts -shared
+      parallel
+    ghc-options: -fPIC -dynamic -flink-rts -shared -threaded
 
 test-suite GdOptim
   main-is:                Spec.hs
@@ -157,7 +158,7 @@ library
       Paths_ai_accelerate
   hs-source-dirs:
       src
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded
   build-depends:
       accelerate
     , accelerate-io
@@ -172,6 +173,7 @@ library
     , megaparsec
     , megaparsec-safetensors
     , normaldistribution
+    , parallel
     , random
     , text
   default-language: Haskell2010
