@@ -12,9 +12,9 @@ actFunc Sigmoid x = let one = constant 1.0 in matMap x (\w -> one / (one + (exp 
 actFunc ReLU x = matMap x (\y -> A.max (constant 0.0) y)
 actFunc SoftMax x = do
     let m y = matMaximum' y
-    let (AccMat es a b) = matMap x (\y -> exp (y - (m x)))
+        es'@(AccMat es _ _) = matMap x (\y -> exp (y - (m x)))
         s = A.sum (A.flatten es)
-    matMap (AccMat es a b) (\z -> z / (A.the s))
+    matMap es' (\z -> z / (A.the s))
 
 
 dactFunc :: (A.Floating f, P.Fractional f, A.Ord f) => ActFunc -> AccMat f a b -> AccMat f a b

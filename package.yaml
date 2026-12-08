@@ -29,6 +29,7 @@ ghc-options:
 - -Wmissing-home-modules
 - -Wpartial-fields
 - -Wredundant-constraints
+- -threaded
 
 library:
   source-dirs: src
@@ -48,6 +49,7 @@ library:
   - containers
   - base
   - accelerate-llvm-ptx
+  - parallel
 
 verbatim: |
   foreign-library ai-accelerate
@@ -82,7 +84,8 @@ verbatim: |
         megaparsec,
         containers, 
         base,
-      ghc-options: -fPIC -dynamic -flink-rts -shared
+        parallel
+      ghc-options: -fPIC -dynamic -flink-rts -shared -threaded
 
   test-suite GdOptim
     main-is:                Spec.hs
