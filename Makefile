@@ -1,11 +1,11 @@
 # For downloading and preprocessing data.
 
-all: error_vs_mini_batch_number.png libHSai-accelerate.so.0.1.0.0
+all: error_vs_mini_batch_number.png a.out
 	echo "done"
+	./bin/mnist-gui.lisp
 
-libHSai-accelerate.so.0.1.0.0: 
+a.out: 
 	stack build
-	mv a.out libHSai-accelerate.so.0.1.0.0
 
 error_vs_mini_batch_number.png: /tmp/errors.txt
 	./bin/plotter.m /tmp/errors.txt error_vs_mini_batch_number.png
@@ -41,6 +41,8 @@ data/mnist/mnist-dataset.zip:
 .PHONY:
 clean:
 	rm -rf data || true
+	rm a.out || true
 	rm /tmp/errors.txt || true
 	rm error_vs_mini_batch_number.png || true
+	rm adam.safetensor || true
 	stack clean --full || true
