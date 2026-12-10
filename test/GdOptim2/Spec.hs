@@ -68,7 +68,7 @@ main :: IO ()
 main = do
     let g = mkStdGen 100
         g' = mkStdGen 101
-        (bli, ann) = mkANN g 2 Sigmoid [(4, Sigmoid), (3, Sigmoid), (1, Sigmoid)] AInp AOutp
+        (bli, ann) = mkANN g 2 [(4, Sigmoid), (3, Sigmoid), (1, Sigmoid)] AInp AOutp
         opt = GradDescOptim { gdoLR = constant 0.001} :: GradDescOptim Double AOutp AInp
         opt' = GradDescOptim { gdoLR = constant 0.001 } :: GradDescOptim Double AOutp One
         optAnn = mkOptimANN ann opt  opt'

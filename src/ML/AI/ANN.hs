@@ -34,12 +34,9 @@ inferANN :: (P.Fractional f, A.Floating f, A.Ord f) => ANN f a b -> AccMat f a O
 inferANN (ANN ls _ _) inp = inferANNLayer inp ls
 
 
-mkANN :: forall f a b. (A.Floating f, Random f, P.Floating f) => StdGen -> Int -> ActFunc -> [(Int, ActFunc)] -> a -> b -> (ANNBlInfo, ANN f a b)
-mkANN g numInputs af list a b = mkANN' g numInputs list a b
-
-mkANN' :: forall f a b. (A.Floating f, Random f, P.Floating f) => StdGen -> Int -> [(Int, ActFunc)] -> a -> b -> (ANNBlInfo, ANN f a b)
-mkANN' _ _ [] a b = (ANNBlInfo [], ANN [] a b)
-mkANN' g numInputs ((numOuts, af) : layerSpecRest) a b = do
+mkANN :: forall f a b. (A.Floating f, Random f, P.Floating f) => StdGen -> Int -> [(Int, ActFunc)] -> a -> b -> (ANNBlInfo, ANN f a b)
+mkANN _ _ [] a b = (ANNBlInfo [], ANN [] a b)
+mkANN g numInputs ((numOuts, af) : layerSpecRest) a b = do
     let numWeights = numInputs * numOuts
     let rs = normals g :: [f]
         g' = mkStdGen ((randoms g :: [Int]) P.!! 0)
@@ -48,7 +45,7 @@ mkANN' g numInputs ((numOuts, af) : layerSpecRest) a b = do
         rsB = P.take numOuts (P.drop numWeights rs')
         layer = Layer { lweights = AccMat (use (A.fromList (Z:.numOuts:.numInputs) rsW)) b a, lbiases = AccMat (use (A.fromList (Z:.numOuts:.1) rsB)) b One}
         annLayer = ANNLayer { annL = layer, annActFunc = af }
-        (ANNBlInfo restBlInfo, nextLayers) = mkANN' g' numOuts layerSpecRest a b 
+        (ANNBlInfo restBlInfo, nextLayers) = mkANN g' numOuts layerSpecRest a b 
         (ANN nextLayers' _ _) = nextLayers
     (ANNBlInfo (af : restBlInfo),  ANN (annLayer : nextLayers') a b)
 

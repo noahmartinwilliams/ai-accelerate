@@ -63,7 +63,7 @@ main = do
         g' = mkStdGen 101
         opt = MomentOptim { momoAlpha = constant 0.0001, momoBeta = constant 0.999, momoVelocity = AccMat (use (A.fromList (Z:.1:.1) [0.0])) Outp Inp }
         opt2 = MomentOptim { momoAlpha = constant 0.0001, momoBeta = constant 0.999, momoVelocity = AccMat (use (A.fromList (Z:.1:.1) [0.0])) Outp One }
-        (bli, ann) = mkANN g 2 ReLU [(4, ReLU), (1, Sigmoid)] Inp Outp
+        (bli, ann) = mkANN g 2 [(4, ReLU), (1, Sigmoid)] Inp Outp
         optANN = mkOptimANN ann opt opt2
         (AccBlock optBlock _) = annOptim2block optANN
         samps = mkSamples g

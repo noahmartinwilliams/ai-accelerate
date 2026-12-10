@@ -59,7 +59,7 @@ main = do
     let fname = "data/food-calories/weight_loss.csv"
     dat <- readFile fname
     let g = mkStdGen 100
-        (bli, ann) = mkANN g 15 ReLU [(32, ReLU), (1, ReLU)] Inp Outp
+        (bli, ann) = mkANN g 15 [(32, ReLU), (1, ReLU)] Inp Outp
         parsed = runParser (csv ',' Nothing) fname dat
     case parsed of
         (Left str) -> do
