@@ -8,6 +8,7 @@
 * Clean up magic numbers in lisp gui script.
 * Implement word embeddings.
 * Implement NADAM optimizer.
+* Add compatibility with NPUs.
 * Implement AI transformers.
 * Write documentation.
 * Manage library imports so that user code doesn't need to import so many modules.
