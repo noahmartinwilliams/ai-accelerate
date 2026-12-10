@@ -1,3 +1,6 @@
 .stack-work/
 *~
 data/
+a.out
+adam.safetensor
+stack.yaml.lock
