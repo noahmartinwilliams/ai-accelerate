@@ -1,0 +1,14 @@
+* Test code on another machine so as to see how well it installs.
+* Move ann training function to the library itself and remove the training functions from test programs.
+* Move src/ML/AI/ANNFFI.hs to it's own folder where it can be made optional.
+* Move the derivative calculation for softmax into the src/ML/AI/ActFuncs.hs file.
+* Add the ability to have more than one activation function at the output.
+* Add comments to lisp gui script to explain why the bars never go to zero (they become harder to count).
+* Maybe add labels to the bars from the lisp gui script.
+* Clean up magic numbers in lisp gui script.
+* Implement word embeddings.
+* Implement NADAM optimizer.
+* Implement AI transformers.
+* Write documentation.
+* Manage library imports so that user code doesn't need to import so many modules.
+* Implement a prolog wrapper library.
