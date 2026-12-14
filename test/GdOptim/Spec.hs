@@ -46,7 +46,7 @@ accTrainer efn block optimBlockW optimBlockB sample = do
         (boptim, _) = block2optim (AccBlock optimBlockB One) Outp One One :: (GradDescOptim Double Outp One, AccBlock Double One)
         lw = lweights layer
         lb = lbiases layer
-        dw = ((matTransp lw) `matMul` (dactFunc Sigmoid x)) `matMul` (matTransp e)
+        dw = ((matTransp lw) `matMul` (dactFunc Sigmoid e x)) `matMul` (matTransp e)
         (woptim', lw') = optim woptim lw (matTransp dw)
         (boptim', lb') = optim boptim lb e
         block' = l2block' (Layer { lweights = lw', lbiases = lb' })

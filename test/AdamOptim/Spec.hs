@@ -90,50 +90,6 @@ tester fn ( h : t) = do
         ret = (P.sum (P.zipWith (\x -> \y -> (x - y) * (x - y)) (A.toList (P.snd h)) outp' )) 
     ret + (tester fn t)
 
-trainFn :: Int -> ANNBlInfo -> Acc (Scalar Double, (Vector Int, Vector Double)) -> Acc (Matrix Double, Matrix Double) -> Acc (Scalar Double, (Vector Int, Vector Double))
-trainFn batchSize bli optimV sample = do
-    let (inp, outp) = A.unlift sample :: (Acc (Matrix Double), Acc (Matrix Double))
-        inp' = A.transpose inp
-        outp' = A.transpose outp
-        (_, optimV') = A.unlift optimV :: (Acc (Scalar Double), Acc (Vector Int, Vector Double))
-        optimizer = block2annOptim bli (AccBlock optimV' (ANNBlock, Inp, Outp))
-        (_, ann) = splitOptimANN optimizer
-        nullg = A.unlift $ getNullGrads optimizer :: (Acc (Vector Int), Acc (Vector Double))
-        nullErr = use (A.fromList (Z) [0.0] :: Scalar Double)
-        final = (awhile condition (trainFn' batchSize ann) (A.lift (inp', outp', nullg, nullErr)) :: Acc (Matrix Double, Matrix Double, (Vector Int, Vector Double), Scalar Double))
-        (_, _, grads, bpe) = A.unlift final :: (Acc (Matrix Double), Acc (Matrix Double), Acc (Vector Int, Vector Double), Acc (Scalar Double))
-        optim' = bpANN optimizer (AccBlock grads Inp) 
-        (AccBlock optim'' _) = annOptim2block optim'
-    A.lift (bpe, optim'') where
-
-        condition :: Acc (Matrix Double, Matrix Double, (Vector Int, Vector Double), Scalar Double) -> Acc (Scalar Bool)
-        condition t = do
-            let (inp'', _, _, _) = A.unlift t :: (Acc (Matrix Double), Acc (Matrix Double), Acc (Vector Int, Vector Double), Acc (Scalar Double))
-            (A.unit ((A.null inp'') A.== (constant False)))
-
-        getNullGrads :: OptimANN AdamOptim AdamOptim Double Inp Outp -> Acc (Vector Int, Vector Double) 
-        getNullGrads (OptimANN layers _ _) = do
-            let (AccBlock ret _) = P.foldr (\x -> \y -> appendAccBlocks x y Grad) (accEmptyBlock Grad) (P.map getNullGradsLayer layers)
-            ret
-
-        getNullGradsLayer :: OptimANNLayer AdamOptim AdamOptim Double Inp Outp -> AccBlock Double Grad
-        getNullGradsLayer (OptimANNLayer { oalLayer = ANNLayer { annL = Layer { lweights = w, lbiases = b}}}) = do
-            let w' = accMatGetBlock (matMap w (\_ -> constant 0.0)) Grad
-                b' = accMatGetBlock (matMap b (\_ -> constant 0.0)) Grad
-            appendAccBlocks w' b' Grad
-
-trainFn' :: Int -> ANN Double Inp Outp -> Acc (Matrix Double , Matrix Double, (Vector Int, Vector Double), Scalar Double) -> Acc (Matrix Double, Matrix Double, (Vector Int, Vector Double), Scalar Double)
-trainFn' bsize ann input = do
-    let (inp, outp, grads, bpe) = A.unlift input :: (Acc (Matrix Double), Acc (Matrix Double), Acc (Vector Int, Vector Double), Acc (Scalar Double))
-        (prevIns, outp') = inferANN ann (AccMat (A.take (constant 1) inp) Inp One)
-        (AccMat bp Inp One) = (derrFn LogEFn ) (AccMat (A.take (constant 1) outp) Inp One) outp'
-        (AccMat bpe' Inp One) = (errFn LogEFn) (AccMat (A.take (constant 1) outp) Inp One) outp'
-        (grads', _) = gradANN bsize ann prevIns (AccMat bp Outp One)
-        gradBlock = grad2block grads' Grad
-        (AccBlock gradBlock' _) = gradAddDs (AccBlock grads Grad) gradBlock
-        inp' = A.drop (constant 1) ( inp)
-        outp'' = A.drop (constant 1) ( outp)
-    (A.lift (inp', outp'', gradBlock', (A.zipWith (+) bpe (A.sum (A.flatten bpe') ))))
 
 type TrainFn = (Scalar Double, (Vector Int, Vector Double)) -> (Matrix Double, Matrix Double) -> (Scalar Double, (Vector Int, Vector Double))
 
@@ -170,7 +126,7 @@ main = do
         testFn testable = runN (\x -> let (_, AccMat y _ _) = inferANN testable (matTransp (AccMat x One Inp)) in y)
         testedInitial = tester (testFn ann) sampsTest
         (AccBlock optimBlock _) = annOptim2block optimANN
-        trainer = runN (trainFn batchSize bli)
+        trainer = runN (\x -> \y -> let (_, o) = trainANNFn batchSize LogEFn Inp Outp bli x y :: (OptimANN AdamOptim AdamOptim Double Inp Outp, Acc (Scalar Double, (Vector Int, Vector Double))) in o)
         optimBlockRan = run optimBlock
     finalTrained <- (getTrained trainer sampsTrain (A.fromList (Z) [0.0], optimBlockRan))
     let annFinal = block2annOptim bli (AccBlock (use finalTrained) (ANNBlock, Inp, Outp)) :: OptimANN AdamOptim AdamOptim Double Inp Outp
