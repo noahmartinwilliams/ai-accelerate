@@ -17,15 +17,16 @@ actFunc SoftMax x = do
     matMap es' (\z -> z / (A.the s))
 
 
-dactFunc :: (A.Floating f, P.Fractional f, A.Ord f) => ActFunc -> AccMat f a b -> AccMat f a b
-dactFunc Sigmoid x = do
+dactFunc :: (A.Floating f, P.Fractional f, A.Ord f) => ActFunc -> AccMat f a b -> AccMat f a b -> AccMat f a b
+dactFunc Sigmoid _ x = do
     let one = constant 1.0
         e y = exp (-y)
         e' y = (e y) + one
     matMap x (\z -> (e z) / ((e' z) * (e' z))) 
-dactFunc ReLU x = do
+dactFunc ReLU _ x = do
     matMap x (\y -> (y A.> (constant 0.0)) A.? (constant 1.0, constant 0.0))
-dactFunc SoftMax x = do
+dactFunc SoftMax bp x = do
     let s = actFunc SoftMax x
-        s' = s `matZipMul` s
-    s `matSub` s'
+        (AccMat sg _ _) = s `matZipMul` bp
+        dot = A.the (A.sum (A.flatten sg))
+    s `matZipMul` (matMap bp (\y -> y - dot))
