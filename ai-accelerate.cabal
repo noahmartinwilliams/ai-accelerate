@@ -139,6 +139,7 @@ library
       ML.AI.ActFuncs
       ML.AI.ANN
       ML.AI.ANNFFI
+      ML.AI.Attention
       ML.AI.Block
       ML.AI.ErrFn
       ML.AI.Export
@@ -152,6 +153,7 @@ library
       ML.AI.Optim.RMS
       ML.AI.OptimANN
       ML.AI.Types
+      ML.AI.WEmbed
   other-modules:
       Paths_ai_accelerate
   autogen-modules:
