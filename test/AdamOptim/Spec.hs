@@ -103,6 +103,11 @@ getTrained tfn (h : t) inp = do
     System.IO.appendFile "/tmp/errors.txt" ((printf "%.5f" ((A.toList err) P.!! 0) :: String) P.++ "\n")
     getTrained tfn t (err, outp)
 
+transpInputs :: Acc (Matrix Double, Matrix Double) -> Acc (Matrix Double, Matrix Double)
+transpInputs inp = do
+    let (x, y) = A.unlift inp :: (Acc (Matrix Double), Acc (Matrix Double))
+    A.lift (A.transpose x, A.transpose y)
+
 main :: IO ()
 main = do
     trainImgs <- BS.readFile "data/mnist/train-images.idx3-ubyte"
@@ -126,7 +131,7 @@ main = do
         testFn testable = runN (\x -> let (_, AccMat y _ _) = inferANN testable (matTransp (AccMat x One Inp)) in y)
         testedInitial = tester (testFn ann) sampsTest
         (AccBlock optimBlock _) = annOptim2block optimANN
-        trainer = runN (\x -> \y -> let (_, o) = trainANNFn batchSize LogEFn Inp Outp bli x y :: (OptimANN AdamOptim AdamOptim Double Inp Outp, Acc (Scalar Double, (Vector Int, Vector Double))) in o)
+        trainer = runN (\x -> \y -> let (_, o) = trainANNFn batchSize LogEFn Inp Outp bli x (transpInputs y) :: (OptimANN AdamOptim AdamOptim Double Inp Outp, Acc (Scalar Double, (Vector Int, Vector Double))) in o)
         optimBlockRan = run optimBlock
     finalTrained <- (getTrained trainer sampsTrain (A.fromList (Z) [0.0], optimBlockRan))
     let annFinal = block2annOptim bli (AccBlock (use finalTrained) (ANNBlock, Inp, Outp)) :: OptimANN AdamOptim AdamOptim Double Inp Outp
