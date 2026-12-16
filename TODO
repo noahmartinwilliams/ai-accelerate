@@ -4,7 +4,6 @@
 * Add comments to lisp gui script to explain why the bars never go to zero (they become harder to count).
 * Maybe add labels to the bars from the lisp gui script.
 * Clean up magic numbers in lisp gui script.
-* Implement word embeddings.
 * Implement NADAM optimizer.
 * Implement nested data parallelism.
 * Add compatibility with NPUs.
